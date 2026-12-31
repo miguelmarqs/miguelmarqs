@@ -27,14 +27,15 @@ jobs:
           SVG_OUTPUT_PATH: space-invaders.svg
         run: python .github/scripts/generate_space_invaders.py
 
-      - name: Commit and push updated SVG
+      - name: Push SVG to output branch
         run: |
+          mkdir -p /tmp/out
+          cp space-invaders.svg /tmp/out/space-invaders.svg
+          cd /tmp/out
+          git init -b output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add space-invaders.svg
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: auto-update space-invaders.svg with live contributions"
-            git push
-          else
-            echo "No changes to commit."
-          fi
+          git commit -m "chore: auto-update live space-invaders.svg"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin output
