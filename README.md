@@ -1,5 +1,5 @@
 <div align="center">
-  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f6feb,100:00f5d4&height=180&section=header&text=Lu%C3%ADs%20Miguel&fontSize=52&fontColor=ffffff&fontAlignY=38&desc=Database%20Analyst%20%E2%80%A2%20Python%20%E2%80%A2%20ETL%20%26%20AI%20Automation&descAlignY=62&descSize=16&animation=fadeIn" alt="Header Banner"/>
+  <img width="100%" src="header-banner.svg" alt="Luís Miguel — Database Analyst & AI Automation"/>
 </div>
 
 <div align="center">
@@ -80,5 +80,5 @@ I specialize in **architecting high-performance database migration pipelines** a
 ---
 
 <div align="center">
-  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:00f5d4,50:1f6feb,100:0d1117&height=100&section=footer" alt="Footer Wave"/>
+  <sub>Built with SQL, Python &amp; Automation • São Paulo, Brazil</sub>
 </div>
