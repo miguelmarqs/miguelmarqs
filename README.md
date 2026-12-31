@@ -40,6 +40,5 @@
 <br/>
 
 <div align="center">
-  <img height="165em" src="https://github-readme-stats.vercel.app/api?username=miguelmarqs&show_icons=true&theme=github_dark&hide_border=true&include_all_commits=true&count_private=true" alt="GitHub Stats" />
-  <img height="165em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=miguelmarqs&layout=compact&langs_count=6&theme=github_dark&hide_border=true" alt="Top Languages" />
+  <img src="https://raw.githubusercontent.com/miguelmarqs/miguelmarqs/output/stats-card.svg" alt="GitHub Analytics & Top Languages" width="100%" />
 </div>
