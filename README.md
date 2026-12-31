@@ -28,7 +28,7 @@
 <br/>
 
 <div align="center">
-  <img src="space-invaders.svg" alt="Commit Defender" width="100%" />
+  <img src="https://raw.githubusercontent.com/miguelmarqs/miguelmarqs/output/space-invaders.svg" alt="Commit Defender" width="100%" />
 </div>
 
 <br/>
