@@ -20,22 +20,24 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Generate real-time Space Invaders SVG
+      - name: Generate real-time Space Invaders & Stats SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USERNAME: miguelmarqs
           SVG_OUTPUT_PATH: space-invaders.svg
+          STATS_OUTPUT_PATH: stats-card.svg
         run: python .github/scripts/generate_space_invaders.py
 
-      - name: Push SVG to output branch
+      - name: Push SVGs to output branch
         run: |
           mkdir -p /tmp/out
           cp space-invaders.svg /tmp/out/space-invaders.svg
+          cp stats-card.svg /tmp/out/stats-card.svg
           cd /tmp/out
           git init -b output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add space-invaders.svg
-          git commit -m "chore: auto-update live space-invaders.svg"
+          git add space-invaders.svg stats-card.svg
+          git commit -m "chore: auto-update live space-invaders.svg and stats-card.svg"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push --force origin output
