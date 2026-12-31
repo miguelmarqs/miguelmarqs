@@ -6,9 +6,9 @@ import urllib.request
 
 USERNAME = os.environ.get("GH_USERNAME", "miguelmarqs")
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-OUT_PATH = os.environ.get("SVG_OUTPUT_PATH", "space-invaders.svg")
+OUT_SVG = os.environ.get("SVG_OUTPUT_PATH", "space-invaders.svg")
+OUT_STATS = os.environ.get("STATS_OUTPUT_PATH", "stats-card.svg")
 
-# Map GitHub light calendar colors to official GitHub Dark contribution colors
 DARK_COLOR_MAP = {
     "#ebedf0": "#161b22",
     "#9be9a8": "#0e4429",
@@ -18,11 +18,11 @@ DARK_COLOR_MAP = {
 }
 
 
-def fetch_calendar(local_json_path=None):
+def fetch_github_data(local_json_path=None):
     if local_json_path and os.path.exists(local_json_path):
-        with open(local_json_path, "r", encoding="utf-8") as f:
+        with open(local_json_path, "r", encoding="utf-8-sig") as f:
             payload = json.load(f)
-        return payload["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+        return payload["data"]["user"]
 
     if not TOKEN:
         raise RuntimeError("GITHUB_TOKEN / GH_TOKEN is required to query GitHub GraphQL API.")
@@ -30,7 +30,12 @@ def fetch_calendar(local_json_path=None):
     query = """
     query($login: String!) {
       user(login: $login) {
+        followers { totalCount }
+        pullRequests(states: MERGED) { totalCount }
+        issues { totalCount }
         contributionsCollection {
+          totalCommitContributions
+          restrictedContributionsCount
           contributionCalendar {
             totalContributions
             weeks {
@@ -38,6 +43,21 @@ def fetch_calendar(local_json_path=None):
                 date
                 contributionCount
                 color
+              }
+            }
+          }
+        }
+        repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+          totalCount
+          nodes {
+            stargazerCount
+            languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
+              edges {
+                size
+                node {
+                  name
+                  color
+                }
               }
             }
           }
@@ -60,7 +80,7 @@ def fetch_calendar(local_json_path=None):
         payload = json.loads(resp.read().decode("utf-8"))
     if "errors" in payload:
         raise RuntimeError(f"GraphQL errors: {payload['errors']}")
-    return payload["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    return payload["data"]["user"]
 
 
 def map_color(raw_color, count):
@@ -79,7 +99,6 @@ def map_color(raw_color, count):
 
 
 def pick_targets(weeks, max_targets=8):
-    # Collect all real active days: (col, row, count, dark_color)
     active_by_col = {}
     all_active = []
     for c, week in enumerate(weeks):
@@ -98,7 +117,6 @@ def pick_targets(weeks, max_targets=8):
     cols = sorted(active_by_col.keys())
     if len(cols) <= max_targets:
         selected = [active_by_col[c] for c in cols]
-        # If fewer than max_targets distinct columns, fill with other highest active days
         used = {(x[0], x[1]) for x in selected}
         extras = sorted(
             [x for x in all_active if (x[0], x[1]) not in used],
@@ -110,7 +128,6 @@ def pick_targets(weeks, max_targets=8):
             selected.append(ex)
         return sorted(selected, key=lambda x: (x[0], x[1]))
 
-    # Pick evenly spaced buckets across active columns, choosing highest count in each bucket
     selected = []
     n = len(cols)
     for b in range(max_targets):
@@ -122,7 +139,7 @@ def pick_targets(weeks, max_targets=8):
     return sorted(selected, key=lambda x: (x[0], x[1]))
 
 
-def generate_svg(calendar):
+def generate_space_invaders_svg(calendar):
     weeks = calendar["weeks"]
     total_contribs = int(calendar["totalContributions"])
     num_cols = len(weeks)
@@ -131,7 +148,7 @@ def generate_svg(calendar):
     HEIGHT = 240
     CELL = 10
     GAP = 3.5
-    STEP = CELL + GAP  # 13.5
+    STEP = CELL + GAP
     grid_w = num_cols * STEP - GAP
     START_X = (WIDTH - grid_w) / 2.0
     START_Y = 56.0
@@ -140,7 +157,6 @@ def generate_svg(calendar):
     targets = pick_targets(weeks, max_targets=8)
     target_coords = {(t[0], t[1]) for t in targets}
 
-    # Build real contribution grid cells
     cells_svg = []
     month_labels = []
     last_month = None
@@ -166,7 +182,6 @@ def generate_svg(calendar):
                 f'    <rect x="{x:.1f}" y="{y:.1f}" width="{CELL}" height="{CELL}" rx="2" ry="2" fill="{color}"/>'
             )
 
-    # Synchronized animation timeline
     n_targets = len(targets)
     CYCLE_SEC = max(10.0, n_targets * 2.0)
     SLOT = 100.0 / n_targets
@@ -286,15 +301,11 @@ def generate_svg(calendar):
     </style>
   </defs>
 
-  <!-- Arcade Frame -->
   <rect width="{WIDTH}" height="{HEIGHT}" rx="12" ry="12" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1.2"/>
-
-  <!-- Subtle Starfield -->
   <g id="stars">
 {chr(10).join(stars_svg)}
   </g>
 
-  <!-- Top HUD (Real Live Data) -->
   <g transform="translate(28, 25)">
     <text x="0" y="0" class="hud-text">ARCADE: <tspan class="hud-val">COMMIT DEFENDER</tspan></text>
     <text x="245" y="0" class="hud-text">CONTRIBUTIONS (1Y): <tspan class="hud-green">{total_fmt}</tspan></text>
@@ -303,35 +314,24 @@ def generate_svg(calendar):
   </g>
   <line x1="28" y1="35" x2="{WIDTH - 28}" y2="35" stroke="#21262d" stroke-width="1"/>
 
-  <!-- Real Month Labels -->
   <g font-family="Courier New, monospace" font-size="9" fill="#8b949e">
 {chr(10).join(month_labels)}
   </g>
-
-  <!-- Real GitHub Contribution Grid -->
   <g id="commit-grid">
 {chr(10).join(cells_svg)}
   </g>
-
-  <!-- Synchronized Real Commit Targets -->
   <g id="targets">
 {chr(10).join(target_rects)}
   </g>
-
-  <!-- Impact Shockwaves -->
   <g id="shockwaves">
 {chr(10).join(rings_svg)}
   </g>
-
-  <!-- Synchronized Lasers -->
   <g id="lasers">
 {chr(10).join(lasers_svg)}
   </g>
 
-  <!-- Defense Perimeter -->
   <line x1="28" y1="184" x2="{WIDTH - 28}" y2="184" stroke="#21262d" stroke-dasharray="4 4" stroke-width="1"/>
 
-  <!-- Defender Ship -->
   <g id="defender-ship" style="animation: shipPatrol {CYCLE_SEC:.0f}s ease-in-out infinite;">
     <g transform="translate(-13, 188)">
       <polygon points="10,16 13,24 16,16" class="ship-thruster"/>
@@ -340,7 +340,6 @@ def generate_svg(calendar):
     </g>
   </g>
 
-  <!-- Footer HUD -->
   <g transform="translate(28, 224)">
     <text x="0" y="0" font-family="Courier New, monospace" font-size="10" fill="#58a6ff">REAL COMMIT HISTORY • AUTO-SYNCED VIA GITHUB ACTIONS</text>
     <text x="640" y="0" font-family="Courier New, monospace" font-size="10" fill="#8b949e">SYNC: {now_utc}</text>
@@ -349,10 +348,115 @@ def generate_svg(calendar):
 '''
 
 
+def generate_stats_svg(user):
+    cal = user["contributionsCollection"]["contributionCalendar"]
+    total_contribs = int(cal["totalContributions"])
+    merged_prs = int(user["pullRequests"]["totalCount"])
+    followers = int(user["followers"]["totalCount"])
+    repos = user["repositories"]
+    public_repos = int(repos["totalCount"])
+    total_stars = sum(int(n["stargazerCount"]) for n in repos["nodes"])
+
+    lang_totals = {}
+    lang_colors = {}
+    for repo in repos["nodes"]:
+        for edge in repo["languages"]["edges"]:
+            name = edge["node"]["name"]
+            size = int(edge["size"])
+            color = edge["node"].get("color") or "#58a6ff"
+            lang_totals[name] = lang_totals.get(name, 0) + size
+            lang_colors[name] = color
+
+    top_langs = sorted(lang_totals.items(), key=lambda x: -x[1])[:6]
+    total_bytes = sum(sz for _, sz in top_langs) or 1
+
+    # Stacked progress bar for top languages (width 360px at x=452, y=58)
+    bar_x = 452.0
+    bar_w = 360.0
+    bar_segs = []
+    cur_x = bar_x
+    for name, sz in top_langs:
+        seg_w = (sz / total_bytes) * bar_w
+        bar_segs.append(
+            f'    <rect x="{cur_x:.1f}" y="58" width="{max(2.0, seg_w):.1f}" height="10" fill="{lang_colors[name]}"/>'
+        )
+        cur_x += seg_w
+
+    # 2-column legend for top 6 languages
+    legend_svg = []
+    for idx, (name, sz) in enumerate(top_langs):
+        pct = (sz / total_bytes) * 100.0
+        col = idx % 2
+        row = idx // 2
+        lx = 452 + col * 185
+        ly = 94 + row * 24
+        legend_svg.append(
+            f'    <circle cx="{lx + 5}" cy="{ly - 4}" r="4.5" fill="{lang_colors[name]}"/>\n'
+            f'    <text x="{lx + 16}" y="{ly}" class="label">{name}</text>\n'
+            f'    <text x="{lx + 168}" y="{ly}" text-anchor="end" class="pct">{pct:.1f}%</text>'
+        )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 175" width="100%" height="175">
+  <defs>
+    <clipPath id="barClip">
+      <rect x="452" y="58" width="360" height="10" rx="5" ry="5"/>
+    </clipPath>
+    <style>
+      .card-bg {{ fill: #0d1117; stroke: #30363d; stroke-width: 1.2; }}
+      .heading {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #00f5d4; letter-spacing: 0.4px; }}
+      .label {{ font-family: "Courier New", Courier, monospace; font-size: 12px; fill: #c9d1d9; }}
+      .val {{ font-family: "Courier New", Courier, monospace; font-size: 13px; font-weight: 700; fill: #ffffff; }}
+      .val-green {{ fill: #39d353; }}
+      .val-pink {{ fill: #ff2e88; }}
+      .pct {{ font-family: "Courier New", Courier, monospace; font-size: 11px; fill: #8b949e; }}
+    </style>
+  </defs>
+
+  <!-- Left Card: GitHub Stats -->
+  <rect x="0.6" y="0.6" width="410" height="173.8" rx="12" ry="12" class="card-bg"/>
+  <text x="24" y="32" class="heading">GITHUB ANALYTICS</text>
+  <line x1="24" y1="43" x2="386" y2="43" stroke="#21262d" stroke-width="1"/>
+
+  <text x="24" y="70" class="label">Contributions (1Y)</text>
+  <text x="386" y="70" text-anchor="end" class="val val-green">{total_contribs:,}</text>
+
+  <text x="24" y="96" class="label">Merged Pull Requests</text>
+  <text x="386" y="96" text-anchor="end" class="val val-pink">{merged_prs:,}</text>
+
+  <text x="24" y="122" class="label">Public Repositories</text>
+  <text x="386" y="122" text-anchor="end" class="val">{public_repos:,}</text>
+
+  <text x="24" y="148" class="label">Total Stars / Followers</text>
+  <text x="386" y="148" text-anchor="end" class="val">{total_stars:,} ★ · {followers:,}</text>
+
+  <!-- Right Card: Top Languages -->
+  <rect x="428.6" y="0.6" width="410.8" height="173.8" rx="12" ry="12" class="card-bg"/>
+  <text x="452" y="32" class="heading">TOP LANGUAGES</text>
+  <line x1="452" y1="43" x2="812" y2="43" stroke="#21262d" stroke-width="1"/>
+
+  <rect x="452" y="58" width="360" height="10" rx="5" ry="5" fill="#161b22"/>
+  <g clip-path="url(#barClip)">
+{chr(10).join(bar_segs)}
+  </g>
+
+  <g>
+{chr(10).join(legend_svg)}
+  </g>
+</svg>
+'''
+
+
 if __name__ == "__main__":
     local_file = sys.argv[1] if len(sys.argv) > 1 else None
-    cal = fetch_calendar(local_file)
-    svg_content = generate_svg(cal)
-    with open(OUT_PATH, "w", encoding="utf-8") as f:
+    user_data = fetch_github_data(local_file)
+    cal = user_data["contributionsCollection"]["contributionCalendar"]
+
+    svg_content = generate_space_invaders_svg(cal)
+    with open(OUT_SVG, "w", encoding="utf-8") as f:
         f.write(svg_content)
-    print(f"Generated {OUT_PATH} ({len(svg_content)} bytes) for {USERNAME}: {cal['totalContributions']} contributions.")
+
+    stats_content = generate_stats_svg(user_data)
+    with open(OUT_STATS, "w", encoding="utf-8") as f:
+        f.write(stats_content)
+
+    print(f"Generated {OUT_SVG} ({len(svg_content)}B) & {OUT_STATS} ({len(stats_content)}B) for {USERNAME}.")
