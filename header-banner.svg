@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" width="100%" height="190">
+  <defs>
+    <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="50%" stop-color="#13294b"/>
+      <stop offset="100%" stop-color="#0a3d4c"/>
+    </linearGradient>
+    <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1f6feb" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#00f5d4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1f6feb" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="waveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#58a6ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00f5d4" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e6edf3"/>
+      <stop offset="100%" stop-color="#00f5d4"/>
+    </linearGradient>
+    <clipPath id="roundedClip">
+      <rect width="900" height="190" rx="14" ry="14"/>
+    </clipPath>
+    <style>
+      @keyframes drift1 {
+        0%   { transform: translateX(0px); }
+        100% { transform: translateX(-450px); }
+      }
+      @keyframes drift2 {
+        0%   { transform: translateX(-450px); }
+        100% { transform: translateX(0px); }
+      }
+      .wave1 { animation: drift1 9s linear infinite; }
+      .wave2 { animation: drift2 13s linear infinite; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 46px; font-weight: 800; fill: url(#titleGrad); letter-spacing: -0.5px; }
+      .subtitle { font-family: "Courier New", Courier, monospace; font-size: 14px; font-weight: 700; fill: #8b949e; letter-spacing: 1.5px; }
+      .accent { fill: #00f5d4; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#roundedClip)">
+    <!-- Background -->
+    <rect width="900" height="190" fill="url(#hdrGrad)"/>
+
+    <!-- Subtle tech grid -->
+    <g stroke="#30363d" stroke-opacity="0.22" stroke-width="1">
+      <line x1="0" y1="40" x2="900" y2="40"/>
+      <line x1="0" y1="80" x2="900" y2="80"/>
+      <line x1="0" y1="120" x2="900" y2="120"/>
+      <line x1="150" y1="0" x2="150" y2="190"/>
+      <line x1="300" y1="0" x2="300" y2="190"/>
+      <line x1="450" y1="0" x2="450" y2="190"/>
+      <line x1="600" y1="0" x2="600" y2="190"/>
+      <line x1="750" y1="0" x2="750" y2="190"/>
+    </g>
+
+    <!-- Animated Waves -->
+    <g class="wave2">
+      <path d="M0,140 C112,115 225,165 337,140 C450,115 562,165 675,140 C787,115 900,165 1012,140 C1125,115 1237,165 1350,140 L1350,190 L0,190 Z" fill="url(#waveGrad2)"/>
+    </g>
+    <g class="wave1">
+      <path d="M0,152 C112,130 225,174 337,152 C450,130 562,174 675,152 C787,130 900,174 1012,152 C1125,130 1237,174 1350,152 L1350,190 L0,190 Z" fill="url(#waveGrad1)"/>
+    </g>
+
+    <!-- Title & Subtitle -->
+    <text x="450" y="84" text-anchor="middle" class="title">Luís Miguel</text>
+    <text x="450" y="116" text-anchor="middle" class="subtitle">
+      DATABASE ANALYST <tspan class="accent">•</tspan> PYTHON <tspan class="accent">•</tspan> ETL &amp; AI AUTOMATION
+    </text>
+  </g>
+
+  <!-- Crisp border -->
+  <rect width="898.8" height="188.8" x="0.6" y="0.6" rx="14" ry="14" fill="none" stroke="#30363d" stroke-width="1.2"/>
+</svg>
