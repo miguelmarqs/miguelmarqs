@@ -11,7 +11,7 @@
   <a href="mailto:miguelmarqs1233@gmail.com">
     <img src="https://img.shields.io/badge/Gmail-0d1117?style=for-the-badge&logo=gmail&logoColor=EA4335" alt="Gmail"/>
   </a>
-  <a href="https://wa.me/5511943555108" target="_blank">
+  <a href="https://wa.me/5511993053540" target="_blank">
     <img src="https://img.shields.io/badge/WhatsApp-0d1117?style=for-the-badge&logo=whatsapp&logoColor=25D366" alt="WhatsApp"/>
   </a>
   <a href="https://www.instagram.com/_lsmgl" target="_blank">
